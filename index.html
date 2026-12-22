@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>生日快乐 · happybirthday MCF 20071226</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@300;500;700;900&family=Cormorant+Garamond:wght@300;400;600&display=swap" />
+<style>
+  :root{
+    --ink:#f6efe4;
+    --gold:#e8c48a;
+    --night:#060916;
+    --serif:"Noto Serif SC","Songti SC","Source Han Serif SC",Georgia,serif;
+    --latin:"Cormorant Garamond","Times New Roman",serif;
+    --c-bonuo:#f0cb78;   /* 柏诺 · 暖黄 */
+    --c-peilin:#d49bd8;  /* 佩琳 · 粉紫 */
+    --c-mush:#8bbce8;    /* 蘑菇们 · 蓝 */
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--night);
+    color:var(--ink);
+    font-family:var(--serif);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  /* ===== 背景层（随滚动变色） ===== */
+  .bg{position:fixed;inset:0;z-index:0;background-color:var(--night);transition:background-color .45s linear;pointer-events:none;}
+  .veil{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(120% 55% at 50% 0%,rgba(86,76,140,.30) 0%,rgba(6,9,22,0) 62%);
+  }
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+  .star{
+    position:absolute;border-radius:50%;background:#fff;opacity:0;
+    animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--delay);
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:.05;transform:scale(.7);}
+    50%{opacity:var(--o);transform:scale(1);}
+  }
+
+  /* 流星 */
+  .meteors{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+  .meteor{
+    position:absolute;height:1.6px;border-radius:2px;
+    background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95) 55%,rgba(255,255,255,0));
+    filter:drop-shadow(0 0 6px rgba(190,210,255,.9));
+    opacity:0;transform:rotate(22deg);
+    animation:meteorFall var(--dur) ease-in forwards;
+  }
+  @keyframes meteorFall{
+    0%{opacity:0;transform:translate3d(0,0,0) rotate(22deg) scaleX(.35);}
+    12%{opacity:1;}
+    70%{opacity:.9;}
+    100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) rotate(22deg) scaleX(1);}
+  }
+
+  /* 浮尘光点 */
+  .dust{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+  .mote{
+    position:absolute;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,232,190,.95) 0%,rgba(255,232,190,0) 70%);
+    animation:float var(--fd) linear infinite;animation-delay:var(--fdel);opacity:0;
+  }
+  @keyframes float{
+    0%{opacity:0;transform:translateY(20px) scale(.8);}
+    20%{opacity:.55;}
+    80%{opacity:.4;}
+    100%{opacity:0;transform:translateY(-130px) scale(1.1);}
+  }
+
+  .page{max-width:560px;margin:0 auto;position:relative;z-index:2;}
+
+  /* ===== 首屏 ===== */
+  .hero{
+    position:relative;min-height:100svh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:0 26px calc(24px + env(safe-area-inset-bottom));
+    text-align:center;
+  }
+  .date-line{
+    font-family:var(--latin);letter-spacing:.42em;font-size:12px;
+    color:rgba(246,239,228,.42);margin-bottom:30px;
+    opacity:0;animation:riseIn 1.4s .15s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .big{
+    font-size:clamp(58px,18.5vw,92px);
+    font-weight:900;line-height:1.06;letter-spacing:.06em;padding-left:.06em;
+    background:linear-gradient(180deg,#fffaf2 0%,#f4e2c4 48%,#d8b184 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 26px rgba(232,196,138,.22));
+    opacity:0;animation:riseIn 1.7s .35s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .en{
+    margin-top:22px;font-family:var(--latin);
+    font-size:clamp(19px,6.4vw,27px);letter-spacing:.2em;color:var(--gold);
+    opacity:0;animation:riseIn 1.6s .75s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .en span{opacity:.55;font-size:.82em;letter-spacing:.14em;}
+  .found{
+    margin-top:44px;font-size:13.5px;letter-spacing:.24em;color:rgba(246,239,228,.62);
+    opacity:0;animation:riseIn 1.5s 1.15s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .found::before,.found::after{
+    content:"";display:inline-block;width:22px;height:1px;
+    background:rgba(232,196,138,.45);vertical-align:middle;margin:0 12px;
+  }
+  @keyframes riseIn{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ===== 滚动区 ===== */
+  .story{padding:12vh 22px 0;}
+
+  .reveal{
+    opacity:0;transform:translateY(34px);
+    transition:opacity 1.15s cubic-bezier(.2,.7,.2,1),transform 1.15s cubic-bezier(.2,.7,.2,1);
+  }
+  .reveal.in{opacity:1;transform:none;}
+  .reveal.d1{transition-delay:.14s;}
+  .reveal.d2{transition-delay:.3s;}
+
+  .chapter{text-align:center;margin-bottom:34px;}
+  .chapter .no{
+    font-family:var(--latin);font-size:11px;letter-spacing:.44em;
+    color:rgba(232,196,138,.75);display:block;margin-bottom:14px;
+  }
+  .chapter h2{font-size:19px;font-weight:500;letter-spacing:.16em;color:rgba(246,239,228,.92);}
+  .chapter p{margin-top:12px;font-size:12px;letter-spacing:.16em;color:rgba(246,239,228,.4);}
+
+  figure.photo{margin:0 0 26px;}
+  .frame{
+    position:relative;border-radius:16px;overflow:hidden;
+    box-shadow:0 24px 60px -22px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06) inset;
+    background:#0a0d1a;
+  }
+  .frame img{
+    display:block;width:100%;aspect-ratio:3/4;object-fit:cover;
+    transform:scale(1.04);transition:transform 1.6s cubic-bezier(.2,.7,.2,1);
+  }
+  .reveal.in .frame img{transform:scale(1);}
+  .frame::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,0) 42%,rgba(6,6,14,.72) 100%);
+  }
+  .stamp{position:absolute;left:14px;bottom:14px;z-index:3;display:flex;align-items:baseline;gap:9px;}
+  .stamp .t{font-family:var(--latin);font-size:25px;letter-spacing:.04em;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.6);line-height:1;}
+  .stamp .lbl{font-size:11px;letter-spacing:.22em;color:rgba(255,255,255,.72);}
+  .midnight .stamp .t{color:#e9eefc;}
+  .daybreak .stamp .t{color:#ffe6bf;}
+  figcaption{
+    margin-top:11px;padding:0 2px;font-size:11.5px;letter-spacing:.14em;
+    color:rgba(246,239,228,.46);display:flex;justify-content:space-between;gap:12px;
+  }
+  figcaption em{font-style:normal;font-family:var(--latin);letter-spacing:.12em;}
+
+  /* ===== 半张图的空白 + 引出 ===== */
+  .gap{height:clamp(170px,54vw,300px);}
+  .say{text-align:center;padding:0 6px;}
+  .say .lead{
+    font-size:clamp(21px,6.1vw,26px);font-weight:700;
+    line-height:1.78;letter-spacing:.05em;color:#f8f1e5;
+    text-shadow:0 0 30px rgba(232,196,138,.18);
+  }
+  .say .aside{
+    margin-top:16px;font-size:12px;letter-spacing:.16em;color:rgba(246,239,228,.44);
+  }
+
+  /* ===== 对话（微信风格） ===== */
+  .chat{margin:34px 0 0;display:flex;flex-direction:column;gap:16px;}
+  .msg{
+    display:flex;gap:10px;align-items:flex-start;
+    opacity:0;transform:translateY(14px) scale(.985);
+    transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1);
+  }
+  .msg.in{opacity:1;transform:none;}
+  .msg.gone{opacity:0;transform:translateY(-6px) scale(.96);transition:opacity .45s ease,transform .45s ease;pointer-events:none;}
+  .av{
+    flex:0 0 auto;width:34px;height:34px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:500;color:var(--c);
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 0 18px -6px var(--c),inset 0 0 12px -8px var(--c);
+  }
+  .bubble{
+    position:relative;max-width:calc(100% - 52px);
+    padding:10px 13px 11px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.12);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    box-shadow:0 10px 30px -18px rgba(0,0,0,.9);
+  }
+  .bubble::before{
+    content:"";position:absolute;left:-4.5px;top:13px;width:8px;height:8px;
+    background:rgba(255,255,255,.062);
+    border-left:1px solid rgba(255,255,255,.12);
+    border-bottom:1px solid rgba(255,255,255,.12);
+    border-bottom-left-radius:2px;transform:rotate(45deg);
+  }
+  .nm{font-size:11px;letter-spacing:.1em;margin-bottom:5px;color:var(--c);opacity:.95;}
+  .tx{
+    font-size:14.5px;line-height:1.72;letter-spacing:.02em;
+    color:rgba(248,243,235,.94);word-break:break-word;min-height:1.2em;
+  }
+  .tx .dot{
+    display:inline-block;width:4px;height:4px;border-radius:50%;
+    background:rgba(248,243,235,.6);margin-right:4px;animation:blink 1s infinite;
+  }
+  .tx .dot:nth-child(2){animation-delay:.18s;}
+  .tx .dot:nth-child(3){animation-delay:.36s;}
+  @keyframes blink{0%,100%{opacity:.2;}50%{opacity:1;}}
+  .caret{
+    display:inline-block;width:1px;height:.95em;background:currentColor;
+    vertical-align:-.1em;margin-left:1px;opacity:.6;
+    animation:caret 1s steps(1) infinite;
+  }
+  @keyframes caret{0%,49%{opacity:.6;}50%,100%{opacity:0;}}
+
+  .sys{
+    text-align:center;font-size:11px;letter-spacing:.12em;
+    color:rgba(246,239,228,.32);margin:2px 0;
+    opacity:0;transition:opacity .6s ease;
+  }
+  .sys.in{opacity:1;}
+
+  /* ===== 结尾大字 ===== */
+  .final{position:relative;padding-top:clamp(120px,36vw,220px);text-align:center;}
+  .bigline{
+    font-size:clamp(21px,6.2vw,27px);font-weight:700;line-height:1.8;
+    letter-spacing:.06em;color:#f8f1e5;min-height:1.8em;
+    text-shadow:0 0 32px rgba(150,190,235,.18);
+    opacity:0;transition:opacity .5s ease;
+  }
+  .bigline.on{opacity:1;}
+  .bigline + .bigline{margin-top:34px;}
+  .waiting{
+    position:absolute;left:0;right:0;top:clamp(120px,36vw,220px);
+    display:flex;justify-content:center;gap:9px;
+    opacity:0;transition:opacity .7s ease;pointer-events:none;
+  }
+  .waiting.on{opacity:1;}
+  .waiting span{
+    width:5px;height:5px;border-radius:50%;background:rgba(246,239,228,.45);
+    animation:blink 1.5s ease-in-out infinite;
+  }
+  .waiting span:nth-child(2){animation-delay:.25s;}
+  .waiting span:nth-child(3){animation-delay:.5s;}
+
+  .ending{
+    text-align:center;padding:64px 8px calc(120px + env(safe-area-inset-bottom));
+    opacity:0;transform:translateY(20px);
+    transition:opacity 1.2s cubic-bezier(.2,.7,.2,1),transform 1.2s cubic-bezier(.2,.7,.2,1);
+  }
+  .ending.in{opacity:1;transform:none;}
+  .ending .dots{letter-spacing:.6em;color:rgba(246,239,228,.5);font-size:14px;margin-bottom:16px;}
+  .ending .cap{font-size:11px;letter-spacing:.26em;color:rgba(246,239,228,.3);}
+
+  @media (prefers-reduced-motion:reduce){
+    .reveal{opacity:1;transform:none;transition:none;}
+    .star,.mote,.meteor{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" id="bg"></div>
+<div class="veil"></div>
+<div class="stars" id="stars"></div>
+<div class="meteors" id="meteors"></div>
+<div class="dust" id="dust"></div>
+
+<div class="page">
+
+  <!-- ===== 首屏 ===== -->
+  <section class="hero">
+    <div class="date-line">2026 · 12 · 26</div>
+    <h1 class="big">生日快乐</h1>
+    <div class="en">！<span>HAPPY BIRTHDAY</span>！</div>
+    <p class="found">你发现这里啦！</p>
+  </section>
+
+  <!-- ===== 图 1 ===== -->
+  <section class="story">
+    <div class="chapter reveal">
+      <span class="no">FIG. 01</span>
+      <h2>2007 年 12 月 26 日</h2>
+      <p>那天凌晨的月亮，和那天的第一个天亮</p>
+    </div>
+
+    <figure class="photo midnight reveal d1">
+      <div class="frame">
+        <img src="assets/moon.jpg" alt="2007年12月26日凌晨的月亮" />
+        <div class="stamp"><span class="lbl">凌晨 · 月亮</span></div>
+      </div>
+      <figcaption><span>凌晨的月亮</span><em>Moon</em></figcaption>
+    </figure>
+
+    <figure class="photo daybreak reveal d2">
+      <div class="frame">
+        <img src="assets/sunrise.jpg" alt="2007年12月26日清晨的日出" />
+        <div class="stamp"><span class="t">07:33</span><span class="lbl">清晨 · 日出</span></div>
+      </div>
+      <figcaption><span>清晨的日出</span><em>Sunrise · 07:33</em></figcaption>
+    </figure>
+
+    <!-- 空出约半张图的高度 -->
+    <div class="gap"></div>
+
+    <div class="say reveal">
+      <p class="lead">除了这些，<br />ta们也想对你说……</p>
+      <p class="aside">其实是我想让ta们说（</p>
+    </div>
+
+    <div class="chat" id="chat-peilin"></div>
+
+    <div class="final" id="final-block">
+      <div class="waiting" id="final-wait"><span></span><span></span><span></span></div>
+      <p class="bigline" id="bl1"></p>
+      <p class="bigline" id="bl2"></p>
+    </div>
+
+    <div class="chat" id="chat-mush"></div>
+
+    <div class="ending" id="ending">
+      <div class="dots">· · ·</div>
+      <p class="cap">后面的故事，还在往下写</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------- 地址带上三个关键词 ---------- */
+(function () {
+  var KEY = "happybirthday-MCF-20071226";
+  if (!location.hash || location.hash.length < 2) {
+    try { history.replaceState(null, "", "#" + KEY); }
+    catch (e) { location.hash = KEY; }
+  }
+})();
+
+/* ---------- 星空 ---------- */
+(function () {
+  var wrap = document.getElementById("stars");
+  var n = window.innerWidth < 420 ? 90 : 130;
+  var html = "";
+  for (var i = 0; i < n; i++) {
+    var x = (Math.random() * 100).toFixed(2),
+        y = (Math.random() * 100).toFixed(2),
+        s = (Math.random() * 1.7 + 0.7).toFixed(2),
+        d = (Math.random() * 3.6 + 2.4).toFixed(2),
+        del = (Math.random() * 5).toFixed(2),
+        o = (Math.random() * 0.55 + 0.35).toFixed(2);
+    html += '<i class="star" style="left:' + x + '%;top:' + y + '%;width:' + s + 'px;height:' + s + 'px;--d:' + d + 's;--delay:' + del + 's;--o:' + o + '"></i>';
+  }
+  wrap.innerHTML = html;
+})();
+
+/* ---------- 流星雨 ---------- */
+(function () {
+  var box = document.getElementById("meteors");
+  function shoot() {
+    var m = document.createElement("i");
+    m.className = "meteor";
+    var fromLeft = Math.random() > 0.35;
+    var startX = fromLeft ? (Math.random() * 45 - 8) : (Math.random() * 55 + 40);
+    var dur = (Math.random() * 1.0 + 1.2).toFixed(2);
+    var dist = 320 + Math.random() * 220;
+    m.style.top = (Math.random() * 45) + "%";
+    m.style.left = startX + "%";
+    m.style.width = (110 + Math.random() * 120).toFixed(0) + "px";
+    m.style.setProperty("--dur", dur + "s");
+    m.style.setProperty("--dx", ((fromLeft ? dist : -dist) * 0.42).toFixed(0) + "px");
+    m.style.setProperty("--dy", dist.toFixed(0) + "px");
+    box.appendChild(m);
+    setTimeout(function () { m.remove(); }, (+dur + 0.3) * 1000);
+  }
+  function loop() {
+    shoot();
+    if (Math.random() > 0.55) setTimeout(shoot, 380 + Math.random() * 520);
+    setTimeout(loop, 3000 + Math.random() * 5000);
+  }
+  setTimeout(loop, 1500);
+})();
+
+/* ---------- 浮尘 ---------- */
+(function () {
+  var box = document.getElementById("dust");
+  var html = "";
+  for (var i = 0; i < 18; i++) {
+    var s = (Math.random() * 5 + 3).toFixed(1);
+    html += '<i class="mote" style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (55 + Math.random() * 45).toFixed(1) +
+            '%;width:' + s + 'px;height:' + s + 'px;--fd:' + (Math.random() * 9 + 11).toFixed(1) +
+            's;--fdel:' + (Math.random() * 12).toFixed(1) + 's;"></i>';
+  }
+  box.innerHTML = html;
+})();
+
+/* ---------- 背景随滚动变色 ---------- */
+(function () {
+  var bg = document.getElementById("bg");
+  var stops = [
+    { p: 0.00, c: [6, 9, 22] },
+    { p: 0.18, c: [12, 15, 40] },
+    { p: 0.34, c: [32, 20, 46] },
+    { p: 0.50, c: [52, 28, 36] },
+    { p: 0.66, c: [22, 30, 54] },
+    { p: 0.84, c: [13, 25, 47] },
+    { p: 1.00, c: [7, 10, 24] }
+  ];
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function paint() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
+    var i = 0;
+    while (i < stops.length - 2 && p > stops[i + 1].p) i++;
+    var a = stops[i], b = stops[i + 1];
+    var t = (p - a.p) / ((b.p - a.p) || 1);
+    t = Math.min(1, Math.max(0, t));
+    var c = [0, 1, 2].map(function (k) { return Math.round(lerp(a.c[k], b.c[k], t)); });
+    bg.style.backgroundColor = "rgb(" + c.join(",") + ")";
+  }
+  var tick = false;
+  window.addEventListener("scroll", function () {
+    if (!tick) { tick = true; requestAnimationFrame(function () { paint(); tick = false; }); }
+  }, { passive: true });
+  window.addEventListener("resize", paint);
+  paint();
+})();
+
+/* ---------- 滚动淡入 ---------- */
+(function () {
+  var items = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) {
+    for (var i = 0; i < items.length; i++) items[i].classList.add("in");
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.14, rootMargin: "0px 0px -6% 0px" });
+  items.forEach(function (el) { io.observe(el); });
+})();
+
+/* ---------- 对话：打字机 ---------- */
+(function () {
+  function WAIT(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* 用户自己滚动了，就不再自动跟随 */
+  var userMoved = false;
+  ["touchmove", "wheel"].forEach(function (ev) {
+    window.addEventListener(ev, function () { userMoved = true; }, { passive: true, once: true });
+  });
+  function follow(el) {
+    if (userMoved) return;
+    var r = el.getBoundingClientRect();
+    var over = r.bottom - (window.innerHeight - 26);
+    if (over > 0 && over < window.innerHeight * 0.85) {
+      window.scrollBy({ top: Math.min(over, 150), behavior: "smooth" });
+    }
+  }
+
+  function makeRow(container, who, palette) {
+    var c = palette[who].c;
+    var row = document.createElement("div");
+    row.className = "msg";
+    row.innerHTML =
+      '<div class="av" style="--c:' + c + ';border-color:' + palette[who].soft + '">' + palette[who].av + "</div>" +
+      '<div class="bubble" style="border-color:' + palette[who].soft + ';background:linear-gradient(180deg,' + palette[who].bg + ',' + palette[who].bg2 + ')"><div class="nm" style="color:' + c + '">' + who + "</div>" +
+      '<div class="tx"></div></div>';
+    container.appendChild(row);
+    return row;
+  }
+
+  function typeInto(el, text, speed) {
+    return new Promise(function (resolve) {
+      var caret = document.createElement("i");
+      caret.className = "caret";
+      el.appendChild(caret);
+      var i = 0;
+      (function step() {
+        if (i >= text.length) { setTimeout(function () { caret.remove(); resolve(); }, 200); return; }
+        caret.insertAdjacentText("beforebegin", text[i]);
+        i++;
+        setTimeout(step, speed + (Math.random() * 34 - 12));
+      })();
+    });
+  }
+
+  function play(container, list, palette, onDone) {
+    var i = 0;
+    function next() {
+      if (i >= list.length) { if (onDone) onDone(); return; }
+      var m = list[i++];
+      var row = makeRow(container, m.who, palette);
+      setTimeout(function () { row.classList.add("in"); follow(row); }, 60);
+
+      var tx = row.querySelector(".tx");
+      tx.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+
+      setTimeout(function () {
+        tx.innerHTML = "";
+        typeInto(tx, m.text, m.speed || 54).then(function () {
+          follow(row);
+          setTimeout(function () {
+            if (m.recall) {
+              setTimeout(function () {
+                row.classList.add("gone");
+                setTimeout(function () {
+                  row.remove();
+                  var sys = document.createElement("div");
+                  sys.className = "sys";
+                  sys.textContent = m.who + " 撤回了一条消息";
+                  container.appendChild(sys);
+                  requestAnimationFrame(function () { sys.classList.add("in"); });
+                  setTimeout(next, 700);
+                }, 460);
+              }, 3000);
+            } else {
+              setTimeout(next, m.after || 420);
+            }
+          }, 180);
+        });
+      }, m.think || 520);
+    }
+    next();
+  }
+
+  function start(container, list, palette, onDone) {
+    if (container.dataset.done) return;
+    container.dataset.done = "1";
+    play(container, list, palette, onDone);
+  }
+
+  var Y = "var(--c-bonuo)", P = "var(--c-peilin)", M = "var(--c-mush)";
+
+  var palette1 = {
+    "柏诺": { c: Y, soft: "rgba(240,203,120,.34)", bg: "rgba(240,203,120,.11)", bg2: "rgba(240,203,120,.05)", av: "柏" },
+    "佩琳": { c: P, soft: "rgba(212,155,216,.34)", bg: "rgba(212,155,216,.11)", bg2: "rgba(212,155,216,.05)", av: "佩" }
+  };
+  var chatOne = [
+    { who: "柏诺", text: "生日快乐呀！" },
+    { who: "佩琳", text: "生日快乐！" },
+    { who: "佩琳", text: "很高兴能在这个特殊的日子见到你" },
+    { who: "佩琳", text: "…不知道你还记不记得我们" },
+    { who: "佩琳", text: "游戏吗？那家伙连世界观都没写好呢" },
+    { who: "佩琳", text: "……其实她都没怎么打开过文件夹" },
+    { who: "佩琳", text: "不会是放弃了吧", recall: true, speed: 80, think: 700 },
+    { who: "柏诺", text: "啊？佩琳你在说什么啊", think: 620 },
+    { who: "佩琳", text: "没什么……", think: 620 },
+    { who: "佩琳", text: "再次祝你生日快乐！" }
+  ];
+
+  var names = [
+    "蘑菇不吃蘑菇",
+    "蘑菇其实挺爱吃蘑菇",
+    "有点想开摆的蘑菇",
+    "真的熬夜熬成香菇的蘑菇",
+    "不是蘑菇",
+    "啊什么你说名字一直变",
+    "没有吧是你性感了"
+  ];
+  var lines = [
+    "被你发现了",
+    "我都放最后啦！",
+    "游戏进度…反正文件夹是建好了！",
+    "围巾好像织短了💦",
+    "不知道为啥华夫格织出来梆硬…",
+    "啊什么感觉有点怪吗",
+    "没有吧是你性感了"
+  ];
+  var palette2 = {};
+  var chatTwo = names.map(function (n, i) {
+    palette2[n] = { c: M, soft: "rgba(139,188,232,.32)", bg: "rgba(139,188,232,.10)", bg2: "rgba(139,188,232,.045)", av: "蘑" };
+    return { who: n, text: lines[i] };
+  });
+
+  /* ---- 最后一段的闸门：前面的对话全部播完 + 滑到这里，再等 5 秒 ---- */
+  var chat1Done = false, finalSeen = false, finalFired = false;
+
+  function typeBig(el, text, speed) {
+    return new Promise(function (resolve) {
+      el.classList.add("on");
+      var caret = document.createElement("i");
+      caret.className = "caret";
+      el.appendChild(caret);
+      var i = 0;
+      (function step() {
+        if (i >= text.length) {
+          setTimeout(function () { caret.remove(); resolve(); }, 280);
+          return;
+        }
+        caret.insertAdjacentText("beforebegin", text[i]);
+        i++;
+        setTimeout(step, speed + Math.random() * 45);
+      })();
+    });
+  }
+
+  function runFinal() {
+    document.getElementById("final-wait").classList.remove("on");
+    var bl1 = document.getElementById("bl1");
+    var bl2 = document.getElementById("bl2");
+    setTimeout(function () {
+      typeBig(bl1, "还在找吗？已经没有了哦", 110).then(function () {
+        setTimeout(function () {
+          typeBig(bl2, "……好吧。", 160).then(function () {
+            setTimeout(function () {
+              start(document.getElementById("chat-mush"), chatTwo, palette2, function () {
+                document.getElementById("ending").classList.add("in");
+              });
+            }, 560);
+          });
+        }, 640);
+      });
+    }, 240);
+  }
+
+  function tryFinal() {
+    if (finalFired || !chat1Done || !finalSeen) return;
+    finalFired = true;
+    document.getElementById("final-wait").classList.add("on");
+    setTimeout(runFinal, 5000);
+  }
+
+  if (!("IntersectionObserver" in window)) {
+    start(document.getElementById("chat-peilin"), chatOne, palette1, function () {
+      chat1Done = true; finalSeen = true; tryFinal();
+    });
+    return;
+  }
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var el = en.target;
+      if (el.id === "chat-peilin") {
+        start(el, chatOne, palette1, function () {
+          chat1Done = true;
+          tryFinal();
+        });
+      } else if (el.id === "final-block") {
+        finalSeen = true;
+        tryFinal();
+      }
+      io.unobserve(el);
+    });
+  }, { threshold: 0.05 });
+  io.observe(document.getElementById("chat-peilin"));
+  io.observe(document.getElementById("final-block"));
+})();
+</script>
+</body>
+</html>
